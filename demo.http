@@ -1,0 +1,22 @@
+@base = http://127.0.0.1:5080
+@demoKey = local-demo-api-key-replace-me
+
+GET {{base}}/health
+
+###
+POST {{base}}/api/events
+Content-Type: application/json
+X-Api-Key: {{demoKey}}
+Idempotency-Key: demo-001
+
+{
+  "type": "order.created",
+  "payload": {
+    "orderId": "DEMO-001",
+    "failUntilAttempt": 2
+  }
+}
+
+###
+GET {{base}}/api/events?limit=10
+X-Api-Key: {{demoKey}}
