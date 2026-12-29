@@ -30,7 +30,10 @@ app.Use(async (ctx, next) =>
     await next();
 });
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+app.MapGet("/health", () => Results.Ok(new { status = "ok", demoReceiver = config.DemoReceiver && Uri.TryCreate(config.Target, UriKind.Absolute, out var target) && target.IsLoopback && target.AbsolutePath == "/demo/receiver" }));
 app.MapPost("/api/events", (HttpRequest req, EventSubmission submission, QueueStore store) =>
 {
     var key = req.Headers["Idempotency-Key"].ToString();

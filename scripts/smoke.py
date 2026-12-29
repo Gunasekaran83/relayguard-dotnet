@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as temp:
                 "Relay__DemoReceiver": "true", "Relay__BaseDelaySeconds": "0.1", "Relay__MaxAttempts": "3"})
     log = open(pathlib.Path(temp)/"server.log", "w+")
     def start():
-        return subprocess.Popen(["dotnet",str(dll)],env=env,stdout=log,stderr=subprocess.STDOUT)
+        return subprocess.Popen(["dotnet",str(dll)],env=env,cwd=root/"src/RelayGuard",stdout=log,stderr=subprocess.STDOUT)
     def stop(proc):
         proc.terminate()
         try: proc.wait(timeout=10)
@@ -52,6 +52,9 @@ with tempfile.TemporaryDirectory() as temp:
     p = start()
     try:
         ready()
+        assert b"Delivery overview" in urllib.request.urlopen(base+"/",timeout=3).read()
+        assert b"/api/events" in urllib.request.urlopen(base+"/dashboard.js",timeout=3).read()
+        print("PASS: dashboard HTML and JavaScript served by the API")
         assert request("/api/events",auth=False)[0] == 401
         event = {"type":"order.created","payload":{"orderId":"DEMO-001","failUntilAttempt":2}}
         code, submitted = request("/api/events","POST",event,idem="demo-one")

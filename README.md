@@ -77,6 +77,14 @@ Or get the status of an event by ID at `GET /api/events/{id}`. The response expo
 | GET /api/events/{id} | Look up delivery status |
 | GET /api/events?limit=25 | Recent deliveries (max 100) |
 
+## Interactive dashboard
+
+![Actual local dashboard with synthetic API test data](docs/dashboard.png)
+
+Start the .NET app using the local commands above, then open **http://127.0.0.1:5080/** in your browser. Enter the API key you configured for that instance. The dashboard uses the same-origin API and keeps the key only in the current tab's memory. No frontend build, CDN, subscription or additional dependency is required.
+
+Select a synthetic event scenario (immediate success, retry twice or exhaust retries), submit, and watch actual delivery status, HTTP responses and attempt counts. Re-submit unchanged content with the same idempotency key to demonstrate duplicate protection. The send control is enabled only when the local demo receiver is configured. Metrics cover up to 100 recent events, not a lifetime total. The API remains available independently of the dashboard.
+
 ## Testing
 
 ```bash
